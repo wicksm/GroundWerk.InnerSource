@@ -10,7 +10,7 @@ GroundWerk.InnerSource holds the company-wide NuGet packages, the shared code th
 
 Each release is on nuget.org, so add a package as you would any other, such as `dotnet add package GroundWerk.Telemetry`, with no sign-in.
 
-Each PR build's prereleases go only to the innersource feed in Azure Artifacts, which needs the project's sign-in. To try one, add the feed, whose URL is `packageFeed` in pipelines/innersource-ci.yml, to the consuming repo's nuget.config for that restore only, with `GroundWerk.*` mapped to it. GroundWerk's dev container has the Azure Artifacts Credential Provider, so a restore there that needs the feed signs in with a token from your Azure CLI sign-in, for that command only: `VSS_NUGET_URI_PREFIXES=https://pkgs.dev.azure.com/mikewicks-lab/ VSS_NUGET_ACCESSTOKEN="$(az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken --output tsv)" dotnet restore`.
+Each PR build's prereleases go only to the innersource feed in Azure Artifacts, which needs the project's sign-in. To try one, add the feed, whose URL is `packageFeed` in pipelines/build-innersource.yml, to the consuming repo's nuget.config for that restore only, with `GroundWerk.*` mapped to it. GroundWerk's dev container has the Azure Artifacts Credential Provider, so a restore there that needs the feed signs in with a token from your Azure CLI sign-in, for that command only: `VSS_NUGET_URI_PREFIXES=https://pkgs.dev.azure.com/mikewicks-lab/ VSS_NUGET_ACCESSTOKEN="$(az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken --output tsv)" dotnet restore`.
 
 ## Versions and releases
 
@@ -23,7 +23,7 @@ Versions come from git tags through MinVer and follow semantic versioning: a new
 
 ## Building
 
-`dotnet run build.cs` builds and tests the solution, then packs each project under src into artifacts/packages. Name targets to run fewer, such as `dotnet run build.cs -- test`. Pipeline innersource-ci runs it on each change to main, on each version tag and as main's PR build.
+`dotnet run build.cs` builds and tests the solution, then packs each project under src into artifacts/packages. Name targets to run fewer, such as `dotnet run build.cs -- test`. Pipeline build-innersource runs it on each change to main, on each version tag and as main's PR build.
 
 ## Part of GroundWerk
 
