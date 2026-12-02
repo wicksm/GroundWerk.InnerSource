@@ -10,13 +10,13 @@ GroundWerk.InnerSource holds the company-wide NuGet packages, the shared code th
 
 Each release is on nuget.org, so add a package as you would any other, such as `dotnet add package GroundWerk.Telemetry`, with no sign-in.
 
-Each PR build's prereleases go only to the innersource feed in Azure Artifacts, which needs the project's sign-in. To try one, add the feed, whose URL is `packageFeed` in pipelines/build-innersource.yml, to the consuming repo's nuget.config for that restore only, with `GroundWerk.*` mapped to it. GroundWerk's dev container has the Azure Artifacts Credential Provider, so a restore there that needs the feed signs in with a token from your Azure CLI sign-in, for that command only: `VSS_NUGET_URI_PREFIXES=https://pkgs.dev.azure.com/mikewicks-lab/ VSS_NUGET_ACCESSTOKEN="$(az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken --output tsv)" dotnet restore`.
+To try a change before it's released, build it yourself, since no build pushes prereleases. In GroundWerk's dev container, `dotnet run build.cs` in this repo writes the packages to artifacts/packages. Then add that folder as a local source to the consuming repo's nuget.config, with `GroundWerk.*` mapped to it, for that restore only, and take it out again before you commit.
 
 ## Versions and releases
 
 Versions come from git tags through MinVer and follow semantic versioning: a new major version for a change that can break a caller, such as a removed or renamed public member, a minor version for a new feature, and a patch for a fix.
 
-- Each PR build pushes its packages to the feed as prereleases named for the PR and the run, such as `1.0.1-pr.12.345.1`, so a consumer can try a change before it merges.
+- Only a version tag's build pushes to the feed. PR builds and builds of main build and test the packages but push nothing.
 - To release, tag the PR's merge commit on main with the next version and push the tag, such as `git tag -a v1.1.0 -m "v1.1.0: what changed"` and `git push origin v1.1.0`. The tag's build pushes that version to the feed only if the tag is on main, so a tag on any other commit, such as your branch's last commit, fails its build and pushes nothing. Pipeline mirror-to-github in the GroundWerk repo then copies the tag to this repo's copy on GitHub, every day at 06:00 UTC or when someone runs it, and workflow publish-to-nuget-org there publishes that version to nuget.org, again only if the tag is on main.
 - A version can't be replaced once it's in the feed or on nuget.org, where an owner can unlist a version but not delete it, so never move or delete a tag, and fix a bad release with the next patch.
 - Once a version is on nuget.org, Renovate opens a PR in each repo that uses the package to move it there. To make every repo move past a version, such as one with a security flaw, add the package, the version to reach and a deadline to GroundWerk's infra/azdo/minimum-versions.tf through a PR. A build that uses an older version then warns until the deadline and fails from that day on, in UTC.

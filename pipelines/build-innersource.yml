@@ -1,9 +1,9 @@
 # Pipeline build-innersource: GroundWerk.InnerSource's ci stage, from the template in
 # GroundWerk.PipelineTemplates at a release tag (CICD-1, CICD-3). It runs on each change to main,
 # on each version tag, and as main's PR build through the branch policy in GroundWerk's
-# infra/azdo/policies.tf. Each PR build pushes the packages to the innersource feed as
-# prereleases, and each version tag's build pushes that version (CICD-13, README.md). It has no
-# path filters, so that every version tag starts a build.
+# infra/azdo/policies.tf. Each version tag's build pushes that version to the innersource feed,
+# signed in as service connection feed-publisher, and PR builds and builds of main push nothing
+# (CICD-13, README.md). It has no path filters, so that every version tag starts a build.
 trigger:
   branches:
     include:
@@ -17,7 +17,7 @@ resources:
     - repository: templates
       type: git
       name: GroundWerk.PipelineTemplates
-      ref: refs/tags/v2.0.0
+      ref: refs/tags/v3.0.0
     # This environment's names, from the private Settings repo that the azdo Terraform writes
     - repository: settings
       type: git
@@ -39,3 +39,5 @@ extends:
     sonarProperties: |
       sonar.projectName=GroundWerk.InnerSource
     packageFeed: https://pkgs.dev.azure.com/mikewicks-lab/GroundWerk/_packaging/innersource/nuget/v3/index.json
+    # The service connection that pushes each release, the only identity that may push to the feed (GroundWerk's docs/adr/0015)
+    feedConnection: feed-publisher
