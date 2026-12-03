@@ -17,7 +17,7 @@ resources:
     - repository: templates
       type: git
       name: GroundWerk.PipelineTemplates
-      ref: refs/tags/v3.0.0
+      ref: refs/tags/v3.1.0
     # This environment's names, from the private Settings repo that the azdo Terraform writes
     - repository: settings
       type: git
@@ -41,3 +41,5 @@ extends:
     packageFeed: https://pkgs.dev.azure.com/mikewicks-lab/GroundWerk/_packaging/innersource/nuget/v3/index.json
     # The service connection that pushes each release, the only identity that may push to the feed (GroundWerk's docs/adr/0015)
     feedConnection: feed-publisher
+    # The template's refs that feed-publisher's check allows, from the Settings repo, which GroundWerk's infra/azdo/settings.tf writes from the list in infra/azdo/feed-publisher.tf. A pin the check doesn't list fails this build rather than the next release, and if Settings loses the list, the word missing fails it too (GroundWerk's docs/adr/0015)
+    feedConnectionTemplateRefs: ${{ coalesce(variables.feedPublisherTemplateRefs, 'missing') }}

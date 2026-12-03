@@ -8,7 +8,7 @@ How to work in GroundWerk.InnerSource, for people and coding agents. A PR that c
 - `src/GroundWerk.<Name>`: one project per package, named after it, such as `src/GroundWerk.Telemetry`. build.cs packs every project under src, so code that isn't a package doesn't go there, and each one packs the repo's README.md as its readme, as GroundWerk.Telemetry's project file does.
 - `tests/GroundWerk.<Name>.Tests`: each package's tests.
 - `build.cs`: the build script, which .NET 10 runs as a file-based app. Its Bullseye targets restore, build, test and pack, so the pipeline's YAML only runs it. Its `#:package` lines carry no versions, since those live in Directory.Packages.props.
-- `pipelines/build-innersource.yml`: pipeline build-innersource, from the ci stage template in GroundWerk.PipelineTemplates at a release tag. Its definition, the innersource feed and main's PR build are in the GroundWerk repo's infra/azdo Terraform (docs/adr/0009 there).
+- `pipelines/build-innersource.yml`: pipeline build-innersource, from the ci stage template in GroundWerk.PipelineTemplates at a release tag. Its definition, the innersource feed and main's PR build are in the GroundWerk repo's infra/azdo Terraform (docs/adr/0009 there). Its pin moves to a new tag only once GroundWerk's infra/azdo/feed-publisher.tf lists it, and its builds fail early until then.
 - `.github/workflows/publish-to-nuget-org.yml`: workflow publish-to-nuget-org, which runs only in this repo's copy on GitHub and publishes each version tag on main to nuget.org through Trusted Publishing (docs/adr/0014 in the GroundWerk repo).
 
 ## Build and test
